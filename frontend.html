@@ -379,10 +379,10 @@ footer.site-footer{border-top:1px solid var(--border-subtle);padding:36px 52px;d
         </button>
       </div>
       <div class="hero-stats" style="gap:40px">
-        <div style="text-align:center"><span class="h-stat-value" style="font-size:13px;letter-spacing:.5px;font-family:var(--font-mono);color:var(--cyan)">text-embedding-3-small</span><span class="h-stat-label">Embedding Engine</span></div>
+        <div style="text-align:center"><span id="landing-embedding-model" class="h-stat-value" style="font-size:13px;letter-spacing:.5px;font-family:var(--font-mono);color:var(--cyan)">text-embedding-3-small</span><span class="h-stat-label">Embedding Engine</span></div>
         <div style="text-align:center"><span class="h-stat-value" style="font-size:13px;letter-spacing:.5px;font-family:var(--font-mono);color:var(--cyan)">cosine similarity</span><span class="h-stat-label">Drift Detection</span></div>
         <div style="text-align:center"><span class="h-stat-value" style="font-size:13px;letter-spacing:.5px;font-family:var(--font-mono);color:var(--cyan)">UMAP + PCA</span><span class="h-stat-label">Cluster Mapping</span></div>
-        <div style="text-align:center"><span class="h-stat-value" style="font-size:13px;letter-spacing:.5px;font-family:var(--font-mono);color:var(--cyan)">OpenAI + Claude</span><span class="h-stat-label">Evaluation Engine</span></div>
+        <div style="text-align:center"><span id="landing-evaluation-provider" class="h-stat-value" style="font-size:13px;letter-spacing:.5px;font-family:var(--font-mono);color:var(--cyan)">OpenAI + Claude</span><span class="h-stat-label">Evaluation Engine</span></div>
       </div>
     </section>
 
@@ -729,6 +729,11 @@ const apiReady = (async () => {
       API_BASE = base;
       backendOnline = true;
       if (Array.isArray(health.models) && health.models.length) MODELS = health.models;
+      if (health.embeddingModel) document.getElementById('landing-embedding-model').textContent = health.embeddingModel;
+      if (health.llmProvider) {
+        const provider = health.llmProvider === 'gemini' ? 'Gemini' : 'OpenAI-compatible';
+        document.getElementById('landing-evaluation-provider').textContent = provider;
+      }
       break;
     } catch (e) { /* try the next candidate */ }
   }

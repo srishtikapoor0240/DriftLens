@@ -3,9 +3,8 @@ services:
     name: driftlens
     runtime: node
     plan: free
-    rootDir: backend
-    buildCommand: npm ci && npx prisma generate
-    startCommand: npx prisma db push && node server.js
+    buildCommand: cd backend && npm ci
+    startCommand: cd backend && DATABASE_URL="$DATABASE_URL_UNPOOLED" npx prisma db push && node server.js
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
@@ -19,6 +18,8 @@ services:
       - key: EMBEDDING_MODEL
         value: gemini-embedding-001
       - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_UNPOOLED
         sync: false
       - key: GEMINI_API_KEY
         sync: false

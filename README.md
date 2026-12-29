@@ -58,11 +58,11 @@ The dashboard checks `/api/health` on startup, displays live data when the API a
 
 ## Free hosting
 
-The repository includes a Render Blueprint in `render.yaml` for the Express app. It serves the dashboard and API from one free web service. For persistent PostgreSQL without a 30-day expiration, create a free [Neon](https://neon.com/) project and use its pooled connection string as `DATABASE_URL`.
+The repository includes a Render Blueprint in `render.yaml` for the Express app. It serves the dashboard and API from one free web service. For persistent PostgreSQL without a 30-day expiration, create a free [Neon](https://neon.com/) project and use its pooled connection string as `DATABASE_URL`; the direct (unpooled) connection string is used only to apply the Prisma schema at startup.
 
-1. In Neon, create a free Postgres project and copy its pooled connection string.
+1. In Neon, create a free Postgres project and copy both its pooled and direct connection strings.
 2. In Render, create a Blueprint from this repository and select the `render.yaml` service.
-3. Enter `DATABASE_URL` and a Google AI Studio `GEMINI_API_KEY` in Render's environment prompt. Do not put credentials in the repository or send them in chat.
+3. Enter the pooled URL as `DATABASE_URL`, the direct URL as `DATABASE_URL_UNPOOLED`, and a Google AI Studio `GEMINI_API_KEY` in Render's environment prompt. Do not put credentials in the repository or send them in chat.
 4. Wait for the service health check at `/api/health` to pass, then open its `onrender.com` URL.
 
 Both providers require account sign-in and manual authorization; this repository cannot create or authorize those accounts. Render's free web service spins down after 15 minutes without traffic and can take about a minute to wake. Neon Free has usage/storage limits and can scale to zero. Gemini free-tier limits and data-use terms apply; review those before sending any prompts.
