@@ -6,34 +6,29 @@ The project focuses on tracking, analyzing, and visualizing how AI model behavio
 
 ---
 
-## Features (Planned)
+## Features
 
-- Behavioral drift detection for LLM responses
-- Prompt-response comparison engine
-- Response consistency analysis
-- Hallucination and anomaly tracking
-- Interactive analytics dashboard
-- AI observability metrics and visualizations
-- Multi-model comparison support
-- Experiment logging and monitoring
+- Compare two prompts across a shared benchmark set and track behavioral drift
+- Save prompt versions and view their analysis history
+- Review benchmark runs, safety alerts, similarity heatmaps, and response clusters
+- Export a report from the dashboard
+- Use OpenAI or an OpenAI-compatible provider such as Ollama
 
 ---
 
 ## Tech Stack
 
 ### Frontend
-- React.js
-- Tailwind CSS
+- Single-page HTML/CSS/JavaScript dashboard (`frontend.html`)
+- Served by the Express backend
 
 ### Backend
-- Python
-- FastAPI / Flask
+- Node.js 18+, Express, and Prisma
+- PostgreSQL
 
 ### AI & Data
-- Transformers
-- NLP pipelines
-- Vector embeddings
-- Data visualization tools
+- OpenAI-compatible chat completions and embeddings
+- PCA and k-means for response clustering
 
 ---
 
@@ -44,28 +39,20 @@ The current implementation is a single-page dashboard (`frontend.html`) served b
 ```bash
 cd backend
 npm install
-cp .env.example .env        # then put your OpenAI key in .env
+cp .env.example .env        # add OPENAI_API_KEY for LLM-backed actions
 npm run db:dev              # local PostgreSQL, leave it running (skip if you have your own)
 npm run db:push             # in a second terminal: create the tables
 npm run seed                # optional: three sample prompt versions
 npm run dev                 # start the server
 ```
 
-Then open http://localhost:5000. The backend serves the dashboard and the API from the same address, so there is nothing else to start.
+Open http://localhost:5000. The same Express server serves both the dashboard and `/api/*`, so no separate frontend server or API URL configuration is needed.
 
 - **Own PostgreSQL:** skip `npm run db:dev` and point `DATABASE_URL` in `.env` at your database.
-- **No OpenAI key:** any OpenAI-compatible server works. For a local [Ollama](https://ollama.com), set `OPENAI_BASE_URL=http://localhost:11434/v1`, `OPENAI_API_KEY=ollama`, and put the models you have pulled in `CHAT_MODELS` and `EMBEDDING_MODEL`. Keep the same `EMBEDDING_MODEL` once you have stored analyses.
+- **No OpenAI key:** saved data and the dashboard remain available; LLM-backed actions require a configured provider. For [Ollama](https://ollama.com), set `OPENAI_BASE_URL=http://localhost:11434/v1`, `OPENAI_API_KEY=ollama`, and update `CHAT_MODELS` and `EMBEDDING_MODEL` to match models you have pulled. Keep the same `EMBEDDING_MODEL` once you have stored analyses.
 - **Port 5000 taken** (macOS uses it for AirPlay Receiver): set `PORT=5001` in `.env` and open http://localhost:5001 instead.
 
-Pages show a `DEMO DATA` tag whenever they are displaying built-in sample data instead of data from your database.
-
----
-
-## Project Status
-
-DriftLens is currently under active development.
-
-The project is in its early foundational stage, and features, architecture, and workflows are continuously evolving. Upcoming updates will include the core drift analysis engine, dashboard UI, and model evaluation pipelines.
+The dashboard checks `/api/health` on startup, displays live data when the API and database are available, and labels built-in sample content with `DEMO DATA` when live data cannot be loaded.
 
 ---
 
