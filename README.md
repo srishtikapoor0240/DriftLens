@@ -38,8 +38,8 @@ The current implementation is a single-page dashboard (`frontend.html`) served b
 
 ```bash
 cd backend
-npm install
-cp .env.example .env        # add OPENAI_API_KEY for LLM-backed actions
+npm ci
+cp .env.example .env        # add a private GEMINI_API_KEY for the free Gemini tier
 npm run db:dev              # local PostgreSQL, leave it running (skip if you have your own)
 npm run db:push             # in a second terminal: create the tables
 npm run seed                # optional: three sample prompt versions
@@ -49,10 +49,23 @@ npm run dev                 # start the server
 Open http://localhost:5000. The same Express server serves both the dashboard and `/api/*`, so no separate frontend server or API URL configuration is needed.
 
 - **Own PostgreSQL:** skip `npm run db:dev` and point `DATABASE_URL` in `.env` at your database.
-- **No OpenAI key:** saved data and the dashboard remain available; LLM-backed actions require a configured provider. For [Ollama](https://ollama.com), set `OPENAI_BASE_URL=http://localhost:11434/v1`, `OPENAI_API_KEY=ollama`, and update `CHAT_MODELS` and `EMBEDDING_MODEL` to match models you have pulled. Keep the same `EMBEDDING_MODEL` once you have stored analyses.
+- **Free Gemini API:** create a key in [Google AI Studio](https://aistudio.google.com/apikey) and add it as `GEMINI_API_KEY` in `backend/.env`. Gemini's free tier may use submitted prompts and responses to improve Google's products; do not send confidential data. Free-tier models and quotas can change.
+- **No provider key:** saved data and the dashboard remain available; LLM-backed actions need a configured provider.
+- **Other OpenAI-compatible providers:** set `LLM_PROVIDER=openai`, `OPENAI_API_KEY`, and `OPENAI_BASE_URL` if needed. For local [Ollama](https://ollama.com), set `OPENAI_BASE_URL=http://localhost:11434/v1`, `OPENAI_API_KEY=ollama`, and update `CHAT_MODELS` and `EMBEDDING_MODEL` to models you have pulled. Keep the same embedding model once analyses have been stored.
 - **Port 5000 taken** (macOS uses it for AirPlay Receiver): set `PORT=5001` in `.env` and open http://localhost:5001 instead.
 
 The dashboard checks `/api/health` on startup, displays live data when the API and database are available, and labels built-in sample content with `DEMO DATA` when live data cannot be loaded.
+
+## Free hosting
+
+The repository includes a Render Blueprint in `render.yaml` for the Express app. It serves the dashboard and API from one free web service. For persistent PostgreSQL without a 30-day expiration, create a free [Neon](https://neon.com/) project and use its pooled connection string as `DATABASE_URL`.
+
+1. In Neon, create a free Postgres project and copy its pooled connection string.
+2. In Render, create a Blueprint from this repository and select the `render.yaml` service.
+3. Enter `DATABASE_URL` and a Google AI Studio `GEMINI_API_KEY` in Render's environment prompt. Do not put credentials in the repository or send them in chat.
+4. Wait for the service health check at `/api/health` to pass, then open its `onrender.com` URL.
+
+Both providers require account sign-in and manual authorization; this repository cannot create or authorize those accounts. Render's free web service spins down after 15 minutes without traffic and can take about a minute to wake. Neon Free has usage/storage limits and can scale to zero. Gemini free-tier limits and data-use terms apply; review those before sending any prompts.
 
 ---
 

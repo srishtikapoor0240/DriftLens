@@ -4,7 +4,7 @@ const path = require('path');
 require('dotenv').config({ path: require('path').join(__dirname, '.env'), quiet: true });
 
 const prisma = require('./db');
-const { CHAT_MODELS, EMBEDDING_MODEL } = require('./lib/llm');
+const { LLM_PROVIDER, CHAT_MODELS, EMBEDDING_MODEL, isLLMConfigured } = require('./lib/llm');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -28,7 +28,8 @@ app.get('/api/health', async (req, res) => {
   res.json({
     status: 'DriftLens backend running',
     database,
-    llmConfigured: Boolean(process.env.OPENAI_API_KEY),
+    llmConfigured: isLLMConfigured(),
+    llmProvider: LLM_PROVIDER,
     models: CHAT_MODELS,
     embeddingModel: EMBEDDING_MODEL,
   });
@@ -53,3 +54,26 @@ server.on('error', err => {
   }
   throw err;
 });
+
+let shuttingDown = false;
+function shutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`${signal} received; closing DriftLens server.`);
+  const forceExit = setTimeout(() => {
+    console.error('Graceful shutdown timed out.');
+    process.exit(1);
+  }, 25000);
+  forceExit.unref();
+  server.close(async () => {
+    try {
+      await prisma.$disconnect();
+    } catch (err) {
+      console.error('Database disconnect failed:', err);
+      process.exitCode = 1;
+    }
+  });
+}
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
